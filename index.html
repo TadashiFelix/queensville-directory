@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queensville Business Directory</title>
+  <meta name="description" content="Find trusted local businesses owned by your Queensville neighbours. Search by service or by problem — like “plumber” or “broken fridge”.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Queensville, Ontario</p>
+      <h1>Find a local business you can trust</h1>
+      <p class="lede">Businesses run by your neighbours in Queensville and nearby communities.</p>
+
+      <form class="search" role="search" id="searchForm">
+        <label for="q" class="visually-hidden">What do you need help with?</label>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" name="q" type="search" autocomplete="off" placeholder="Try “electrician” or “back pain”" aria-describedby="searchHint">
+        <button type="button" class="clear" id="clearBtn" aria-label="Clear search" hidden>×</button>
+      </form>
+      <p id="searchHint" class="hint">Search a service, a business name, or just describe your problem.</p>
+
+      <div class="quick" id="quickSearches" aria-label="Popular searches"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="cats" id="categories" aria-label="Filter by category"></nav>
+    <p class="meta" id="meta" aria-live="polite"></p>
+    <section id="results" class="grid" aria-label="Businesses"></section>
+
+    <aside class="cta">
+      <div>
+        <h2>Own a local business?</h2>
+        <p>Listing is free for businesses serving Queensville and surrounding communities.</p>
+      </div>
+      <a class="btn btn-primary" data-submit-link href="#" target="_blank" rel="noopener">List your business</a>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>Queensville Business Directory · Know a great local business? <a data-submit-link href="#" target="_blank" rel="noopener">Suggest it here</a></p>
+  </footer>
+
+  <dialog id="detail" aria-labelledby="detailName">
+    <div class="dialog-body" id="detailBody"></div>
+  </dialog>
+
+  <script src="search-terms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
