@@ -59,7 +59,7 @@ connected to a Git repository. After this one-time setup, each upload deploys au
 2. Add the fields businesses should fill in: Business Name, Contact Person, Category,
    Business Description, Service Area, Phone Number, Email, Website/Social Media,
    **Preferred Contact Method**, **Contact Form URL**, Community Offer, Google Reviews Link, Logo/Photo.
-3. Give the **Status** field a default value of `Pending`, and leave Status off the form. New submissions
+3. Give the **Status** field a default value of `Draft`, and leave Status off the form. New submissions
    then wait for your review.
 4. Copy the form's share link and paste it into `SUBMIT_URL` at the top of `app.js`.
 5. Turn off the Make.com scenario. You can then delete the Tally form.
@@ -73,5 +73,15 @@ If you'd rather keep Tally's look, Tally has a **built-in Airtable integration**
 - **Improve search for one business:** add words to its **Search Keywords** field, e.g.
   `furnace, no heat, AC not cooling`. This field isn't shown on the site; only search uses it.
 - **Improve search for everyone:** add trigger words to `search-terms.js`.
+- **Neighbour recommendations:** they come in through the Tally form "Recommend a Queensville business"
+  (tally.so/r/o9Ok7M, in the Blue Collar Tech Tally account; each business pop-up links to it with that business preselected). Tally's Airtable
+  integration adds them to the **Recommendations** table, and the Airtable automation "Link Tally
+  recommendations to their business" links each one to its business by name. Tick **Approved** to show one.
+  **When you approve or remove a business, update the form's business dropdown to match** (the option text must
+  match the Business Name exactly, without extra spaces). The site shows the approved count on the card, plus the latest 3 comments
+  with first names in the pop-up. The private contact field is never shown. To add a recommendation you saw in the
+  group chat, fill in the form yourself, with the person's OK.
+- **WhatsApp sharing:** every card and pop-up has a WhatsApp button that opens a message ready to send, with the
+  business name, category, recommendation count and a link straight to that business.
 - **Contact button:** set **Preferred Contact Method** (Phone call / Text message / Email /
   Contact form / Website). If it's empty, the site uses the business's contact form, then phone, then email, then website, whichever it has first.

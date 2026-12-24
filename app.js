@@ -5,6 +5,10 @@
 // ---- Settings you might change ------------------------------------------
 const SUBMIT_URL = "https://tally.so/r/Me8d9M"; // "List your business" link
 const DATA_URL = "/api/businesses";
+const SITE_URL = "https://queensvilledirectory.ca"; // used in shared links, so they always point at the live site
+// "Recommend a Queensville business" Tally form. The site adds ?business=<name>, which a hidden
+// field uses to preselect that business in the form's dropdown.
+const RECOMMEND_URL = "https://tally.so/r/o9Ok7M";
 const QUICK_SEARCHES = ["Electrician", "House cleaning", "Snow removal", "Back pain", "Realtor", "Catering", "Junk removal", "Eye exam"];
 // -------------------------------------------------------------------------
 
@@ -106,7 +110,26 @@ const ICONS = {
   user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
 };
+ICONS.thumb = '<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>';
 const icon = name => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+// WhatsApp logo (filled, unlike the outline icons above).
+const WA_ICON = '<svg class="ic ic-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.42-.08-.12-.27-.2-.57-.34m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></svg>';
+
+// ---------- sharing + recommendations ----------
+function businessUrl(b) { return `${SITE_URL}/#b/${encodeURIComponent(b.id)}`; }
+function recLabel(n) { return `Recommended by ${n} ${n === 1 ? "neighbour" : "neighbours"}`; }
+function whatsappHref(b) {
+  const n = b.recommendations || 0;
+  const lines = [
+    `*${b.name}*${b.category ? ` (${b.category})` : ""}`,
+    n ? `👍 Recommended by ${n} Queensville ${n === 1 ? "neighbour" : "neighbours"}` : "",
+    businessUrl(b),
+  ].filter(Boolean);
+  return "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+}
+function recommendHref(b) {
+  return `${RECOMMEND_URL}?business=${encodeURIComponent(b.name)}`;
+}
 
 // ---------- search ----------
 function buildIndex(b) {
@@ -160,7 +183,8 @@ function search(query) {
     }
     if (score > 0) scored.push({ b, score });
   }
-  scored.sort((a, z) => z.score - a.score || a.b.name.localeCompare(z.b.name));
+  // Equal scores: businesses with more neighbour recommendations come first.
+  scored.sort((a, z) => z.score - a.score || (z.b.recommendations || 0) - (a.b.recommendations || 0) || a.b.name.localeCompare(z.b.name));
   const top = scored[0]?.score || 0;
   // Drop weak, incidental matches (e.g. "house" matching realtors when searching "house cleaning").
   const cutoff = needs.length ? 0.4 : 0.25;
@@ -195,12 +219,14 @@ function cardHTML(b) {
         ${b.category ? `<span class="badge" style="--h:${hue}">${esc(b.category)}</span>` : ""}
       </div>
     </div>
+    ${b.recommendations ? `<p class="rec-pill">${icon("thumb")}<span>${recLabel(b.recommendations)}</span></p>` : ""}
     ${b.description ? `<p class="desc">${esc(b.description)}</p>` : ""}
     ${b.offer ? `<p class="offer-pill">${icon("gift")}<span>Neighbour offer available</span></p>` : ""}
     ${b.serviceArea ? `<p class="area">${icon("pin")}<span>${esc(b.serviceArea)}</span></p>` : ""}
     <div class="card-actions">
       ${contactButton(primary, "btn btn-primary")}
       <button class="btn btn-ghost" data-open="${esc(b.id)}">Details</button>
+      <a class="btn btn-wa btn-icon" href="${esc(whatsappHref(b))}" target="_blank" rel="noopener" aria-label="Share ${esc(b.name)} on WhatsApp" title="Share on WhatsApp">${WA_ICON}</a>
     </div>
   </article>`;
 }
@@ -275,12 +301,20 @@ function openDetail(id, push = true) {
       <p class="muted small">${esc(primary.sub)}${b.preferred ? ` · ${esc(PREFERS[primary.key] || "Preferred contact")}` : ""}</p>
     </div>` : ""}
 
-    <ul class="contact-list">
+    ${others.length || reviews ? `<ul class="contact-list">
       ${others.map(o => `<li><a href="${esc(o.href)}"${o.ext ? ' target="_blank" rel="noopener"' : ""}>${icon(o.icon)}<span><strong>${esc(o.label)}</strong><small>${esc(o.sub)}</small></span></a></li>`).join("")}
       ${reviews ? `<li><a href="${esc(reviews)}" target="_blank" rel="noopener">${icon("star")}<span><strong>Google reviews</strong><small>See what others say</small></span></a></li>` : ""}
-    </ul>
+    </ul>` : ""}
 
     ${b.offer ? `<div class="offer">${icon("gift")}<div><strong>Neighbour offer</strong><p>${esc(b.offer)}</p></div></div>` : ""}
+
+    <section class="recs">
+      <h3>${icon("thumb")}${b.recommendations ? recLabel(b.recommendations) : "Neighbour recommendations"}</h3>
+      ${(b.quotes || []).length
+        ? `<ul class="quotes">${b.quotes.map(q => `<li><p>“${esc(q.text)}”</p>${q.name ? `<small>${esc(q.name)}</small>` : ""}</li>`).join("")}</ul>`
+        : (b.recommendations ? "" : `<p class="muted small">No recommendations yet. Used them? Be the first.</p>`)}
+      <a class="recommend-link" href="${esc(recommendHref(b))}" target="_blank" rel="noopener">Recommend this business</a>
+    </section>
 
     ${b.description ? `<h3>About</h3><p class="full-desc">${esc(b.description)}</p>` : ""}
 
@@ -289,7 +323,7 @@ function openDetail(id, push = true) {
       ${b.serviceArea ? `<div><dt>${icon("pin")}Serves</dt><dd>${esc(b.serviceArea)}</dd></div>` : ""}
     </dl>
 
-    <button class="btn btn-ghost btn-sm" data-copy>${icon("link")}<span>Copy link to this business</span></button>
+    <a class="btn btn-wa btn-lg" href="${esc(whatsappHref(b))}" target="_blank" rel="noopener">${WA_ICON}<span>Share on WhatsApp</span></a>
   `;
   if (!dialog.open) dialog.showModal();
   if (push) history.replaceState(null, "", `${location.pathname}${location.search}#b/${encodeURIComponent(id)}`);
@@ -303,13 +337,6 @@ dialog.addEventListener("close", () => {
 });
 dialog.addEventListener("click", e => {
   if (e.target === dialog || e.target.closest("[data-close]")) closeDetail();
-  const copy = e.target.closest("[data-copy]");
-  if (copy) {
-    navigator.clipboard?.writeText(location.href).then(() => {
-      copy.querySelector("span").textContent = "Link copied!";
-      setTimeout(() => { copy.querySelector("span").textContent = "Copy link to this business"; }, 2000);
-    });
-  }
 });
 
 // ---------- wiring ----------
