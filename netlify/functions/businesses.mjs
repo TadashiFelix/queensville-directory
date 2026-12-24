@@ -27,6 +27,9 @@ const FIELDS = {
   preferred: "Preferred Contact Method",
   contactFormUrl: "Contact Form URL",
   keywords: "Search Keywords",
+  recCount: "Recommendation Count",       // count of Approved rows in the Recommendations table
+  recComments: "Recommendation Comments", // latest 3 approved comments (lookup)
+  recNames: "Recommendation Names",       // first names for those comments, same order (lookup)
 };
 
 export default async () => {
@@ -69,11 +72,23 @@ function toPublic(r) {
   const f = r.fields || {};
   const out = { id: r.id };
   for (const [key, field] of Object.entries(FIELDS)) {
+    if (key.startsWith("rec")) continue; // handled below
     let v = f[field];
     if (key === "logo") v = Array.isArray(v) && v[0] ? (v[0].thumbnails?.large?.url || v[0].url) : "";
     else if (v && typeof v === "object" && "name" in v) v = v.name; // select fields
     out[key] = typeof v === "string" ? v.trim() : v ?? "";
   }
+  // Neighbour recommendations: only approved ones are counted/looked up in Airtable.
+  // Only the first word of the name leaves Airtable, never the private contact field.
+  out.recommendations = Number(f[FIELDS.recCount]) || 0;
+  const comments = Array.isArray(f[FIELDS.recComments]) ? f[FIELDS.recComments] : [];
+  const names = Array.isArray(f[FIELDS.recNames]) ? f[FIELDS.recNames] : [];
+  out.quotes = comments.length === names.length
+    ? comments.map((c, i) => ({
+        text: String(c || "").trim().slice(0, 280),
+        name: String(names[i] || "").trim().split(/\s+/)[0] || "",
+      })).filter(q => q.text)
+    : []; // lists out of step: show the count only rather than mismatched names
   return out;
 }
 
