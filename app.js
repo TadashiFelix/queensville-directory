@@ -24,10 +24,10 @@ const NEEDS = (window.SEARCH_NEEDS || []).map(n => ({
 }));
 
 const CATEGORY_HUES = {
-  "Home Services": 210, "Real Estate": 190, "Professional Services": 165, "Health & Wellness": 140,
+  "Home Services": 210, "Real Estate & Mortgages": 190, "Professional Services": 165, "Health & Wellness": 140,
   "Beauty & Personal Care": 45, "Fitness & Recreation": 20, "Childcare & Family Services": 330,
-  "Pet Services": 30, "Restaurants & Cafes": 280, "Retail & Shopping": 250,
-  "Events & Entertainment": 300, "Media & Creative": 350, "Automotive": 0,
+  "Pet Services": 30, "Food & Catering": 280, "Retail & Shopping": 250,
+  "Events & Entertainment": 300, "Tech & Marketing": 350, "Automotive": 0,
 };
 
 // ---------- text helpers ----------
@@ -132,9 +132,13 @@ function recommendHref(b) {
 }
 
 // ---------- search ----------
+// Extra words that count as part of a category's name in search. Not shown on the site.
+const CATEGORY_SEARCH_WORDS = { "Food & Catering": "restaurants cafes" };
+
 function buildIndex(b) {
   const fields = {
-    name: b.name, keywords: b.keywords, category: b.category, person: b.contactPerson,
+    name: b.name, keywords: b.keywords, person: b.contactPerson,
+    category: [b.category, CATEGORY_SEARCH_WORDS[b.category]].filter(Boolean).join(" "),
     description: b.description, area: b.serviceArea,
   };
   const idx = {};
@@ -231,16 +235,28 @@ function cardHTML(b) {
   </article>`;
 }
 
-function renderCategories() {
+// Built once after loading: buttons for wider screens, a dropdown for phones (CSS shows one of them).
+function buildCategories() {
   const counts = state.all.reduce((m, b) => (b.category && (m[b.category] = (m[b.category] || 0) + 1), m), {});
-  const cats = Object.keys(counts).sort();
-  const chip = (c, n) => `<button class="chip${state.category === c ? " active" : ""}" data-cat="${esc(c)}" aria-pressed="${state.category === c}">${esc(c)} <span>${n}</span></button>`;
-  $("#categories").innerHTML = chip("All", state.all.length) + cats.map(c => chip(c, counts[c])).join("");
+  const cats = [["All", state.all.length], ...Object.keys(counts).sort().map(c => [c, counts[c]])];
+  $("#categories").innerHTML = cats.map(([c, n]) => `<button class="chip" data-cat="${esc(c)}">${esc(c)} <span>${n}</span></button>`).join("");
+  $("#categorySelect").innerHTML = cats.map(([c, n]) => `<option value="${esc(c)}">${esc(c === "All" ? "All categories" : c)} (${n})</option>`).join("");
+  $("#catFilter").hidden = false;
+}
+
+// Keeps both versions showing the selected category.
+function syncCategories() {
+  document.querySelectorAll("#categories .chip").forEach(el => {
+    const on = el.dataset.cat === state.category;
+    el.classList.toggle("active", on);
+    el.setAttribute("aria-pressed", on);
+  });
+  $("#categorySelect").value = state.category;
 }
 
 function render() {
   if (!state.loaded) return;
-  renderCategories();
+  syncCategories();
   const { results, needs } = search(state.query);
   let list = results || [...state.all].sort((a, z) => a.name.localeCompare(z.name));
   if (state.category !== "All") list = list.filter(b => b.category === state.category);
@@ -369,6 +385,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-reset]")) { state.category = "All"; setQuery("", { updateInput: true }); }
 });
 
+$("#categorySelect").addEventListener("change", e => { state.category = e.target.value; render(); });
+
 document.querySelectorAll("[data-submit-link]").forEach(a => (a.href = SUBMIT_URL));
 $("#quickSearches").innerHTML = QUICK_SEARCHES.map(q => `<button class="quick-chip" data-quick="${esc(q)}">${esc(q)}</button>`).join("");
 
@@ -384,6 +402,7 @@ async function load() {
     const data = await res.json();
     state.all = (data.businesses || []).filter(b => b.name).map(b => ({ ...b, name: b.name.trim(), _idx: buildIndex(b) }));
     state.loaded = true;
+    buildCategories();
     const q = new URL(location.href).searchParams.get("q");
     if (q) input.value = q;
     setQuery(q || "");

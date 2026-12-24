@@ -33,7 +33,15 @@
   </header>
 
   <main class="wrap">
-    <nav class="cats" id="categories" aria-label="Filter by category"></nav>
+    <!-- Same filter, two layouts: buttons on wider screens, a dropdown on phones (see styles.css) -->
+    <div class="cat-filter" id="catFilter" hidden>
+      <h2 class="cat-title" id="catTitle">Browse by category</h2>
+      <div class="cats" id="categories" role="group" aria-labelledby="catTitle"></div>
+      <div class="cat-select">
+        <select id="categorySelect" aria-labelledby="catTitle"></select>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+    </div>
     <p class="meta" id="meta" aria-live="polite"></p>
     <section id="results" class="grid" aria-label="Businesses"></section>
 
