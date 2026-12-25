@@ -70,6 +70,10 @@ If you'd rather keep Tally's look, Tally has a **built-in Airtable integration**
 ## Day-to-day
 
 - **Approve a business:** set its Status to `Active`. It appears on the site within about 5 minutes.
+- **Give a business the neighbour banner:** once you've confirmed the owner lives in Queensville and is happy to show it,
+  tick **Neighbour Verified**. The card gets a gold "Your Queensville neighbour" banner and is listed ahead of other
+  businesses. **Resident Since** (a year) is optional and appears in the pop-up. The "Neighbour-owned only" button
+  appears once at least one Active business is ticked. Don't rename or delete these two fields: the site reads them by name.
 - **Improve search for one business:** add words to its **Search Keywords** field, e.g.
   `furnace, no heat, AC not cooling`. This field isn't shown on the site; only search uses it.
 - **Improve search for everyone:** add trigger words to `search-terms.js`.
@@ -77,8 +81,10 @@ If you'd rather keep Tally's look, Tally has a **built-in Airtable integration**
   (tally.so/r/o9Ok7M, in the Blue Collar Tech Tally account; each business pop-up links to it with that business preselected). Tally's Airtable
   integration adds them to the **Recommendations** table, and the Airtable automation "Link Tally
   recommendations to their business" links each one to its business by name. Tick **Approved** to show one.
-  **When you approve or remove a business, update the form's business dropdown to match** (the option text must
-  match the Business Name exactly, without extra spaces). The site shows the approved count on the card, plus the latest 3 comments
+  **When you approve or remove a business, update two lists to match:** the form's business dropdown, and the
+  **Business Choice (from Tally)** options in the Recommendations table (each option must match the Business Name
+  exactly, without extra spaces). In Tally's Airtable integration, map the dropdown question to
+  Business Choice (from Tally), not to Business. The site shows the approved count on the card, plus the latest 3 comments
   with first names in the pop-up. The private contact field is never shown. To add a recommendation you saw in the
   group chat, fill in the form yourself, with the person's OK.
 - **WhatsApp sharing:** every card and pop-up has a WhatsApp button that opens a message ready to send, with the

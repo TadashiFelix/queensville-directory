@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Queensville Business Directory</title>
-  <meta name="description" content="Find trusted local businesses owned by your Queensville neighbours. Search by service or by problem — like “plumber” or “broken fridge”.">
+  <meta name="description" content="Hire a neighbour first. Find businesses owned by people who live in Queensville, plus local services nearby. Search by service or by problem — like “plumber” or “broken fridge”.">
   <!-- Link preview (WhatsApp, Facebook, iMessage). Add og:image later: a 1200×630 picture at e.g. /og-image.jpg -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Queensville Business Directory">
   <meta property="og:title" content="Queensville Business Directory">
-  <meta property="og:description" content="Local businesses recommended by your Queensville neighbours. Search by service or by problem.">
+  <meta property="og:description" content="Hire a neighbour first. Find businesses owned by people who live in Queensville, plus local services nearby.">
   <meta property="og:url" content="https://queensvilledirectory.ca/">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="hero">
+    <p class="site-title"><a href="/">Queensville Business Directory</a></p>
     <div class="hero-inner">
-      <p class="eyebrow">Queensville, Ontario</p>
-      <h1>Find a local business you can trust</h1>
-      <p class="lede">Businesses run by your neighbours in Queensville and nearby communities.</p>
+      <h1>Hire a neighbour first</h1>
+      <p class="lede">Find businesses owned by people who live in Queensville, plus local services nearby.</p>
 
       <form class="search" role="search" id="searchForm">
         <label for="q" class="visually-hidden">What do you need help with?</label>
@@ -42,6 +42,8 @@
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </div>
     </div>
+    <!-- Shown once at least one business has Neighbour Verified ticked in Airtable -->
+    <button type="button" class="chip neighbour-filter" id="neighbourFilter" aria-pressed="false" hidden></button>
     <p class="meta" id="meta" aria-live="polite"></p>
     <section id="results" class="grid" aria-label="Businesses"></section>
 

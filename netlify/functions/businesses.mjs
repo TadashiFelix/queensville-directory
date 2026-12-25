@@ -27,7 +27,9 @@ const FIELDS = {
   preferred: "Preferred Contact Method",
   contactFormUrl: "Contact Form URL",
   keywords: "Search Keywords",
-  recCount: "Recommendation Count",       // count of Approved rows in the Recommendations table
+  neighbour: "Neighbour Verified",        // checkbox: owner confirmed to live in Queensville
+  residentSince: "Resident Since",        // optional year, only sent for verified neighbours
+  recCount: "Recommendation Count",      // count of Approved rows in the Recommendations table
   recComments: "Recommendation Comments", // latest 3 approved comments (lookup)
   recNames: "Recommendation Names",       // first names for those comments, same order (lookup)
 };
@@ -78,6 +80,8 @@ function toPublic(r) {
     else if (v && typeof v === "object" && "name" in v) v = v.name; // select fields
     out[key] = typeof v === "string" ? v.trim() : v ?? "";
   }
+  out.neighbour = f[FIELDS.neighbour] === true;
+  if (!out.neighbour) out.residentSince = "";
   // Neighbour recommendations: only approved ones are counted/looked up in Airtable.
   // Only the first word of the name leaves Airtable, never the private contact field.
   out.recommendations = Number(f[FIELDS.recCount]) || 0;

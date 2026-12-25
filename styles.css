@@ -9,6 +9,8 @@
   --brand-ink: #ffffff;
   --brand-soft: #e3efe8;
   --accent: #d98b2b;
+  --neighbour: #f7d08a;
+  --neighbour-ink: #4a2c05;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(20, 30, 25, .06), 0 4px 16px rgba(20, 30, 25, .06);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -31,10 +33,13 @@ button { font: inherit; color: inherit; }
     radial-gradient(1200px 400px at 80% -10%, rgba(217, 139, 43, .18), transparent 60%),
     linear-gradient(180deg, #1f5641, #184533);
   color: #fff;
-  padding: 56px 20px 40px;
+  padding: 0 20px 40px;
 }
+.site-title { margin: 0 -20px 44px; padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, .18); text-align: center; font: 600 clamp(1.25rem, 3vw, 1.6rem)/1.25 var(--serif); }
+.site-title a { color: #fff; text-decoration: none; }
+.site-title a:hover { text-decoration: underline; }
+.site-title a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 .hero-inner { max-width: 760px; margin: 0 auto; text-align: center; }
-.eyebrow { margin: 0 0 8px; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
 .hero h1 { margin: 0; font: 600 clamp(1.9rem, 5vw, 2.8rem)/1.15 var(--serif); }
 .lede { margin: 12px auto 28px; max-width: 34em; opacity: .85; }
 
@@ -95,6 +100,16 @@ button { font: inherit; color: inherit; }
 .rec-pill { display: inline-flex; gap: 6px; align-items: center; align-self: flex-start; margin: 0; padding: 3px 10px; border-radius: 999px;
   background: var(--brand-soft); color: var(--brand); font-size: .82rem; font-weight: 600; }
 .rec-pill .ic { width: 14px; height: 14px; }
+/* "Your Queensville neighbour": strip on the card, filter button, and note in the pop-up */
+.neighbour-banner { display: flex; gap: 8px; align-items: center; margin: -18px -18px 4px; padding: 8px 18px; border-radius: 13px 13px 0 0; background: var(--neighbour); color: var(--neighbour-ink); font-size: .88rem; font-weight: 700; }
+.neighbour-banner .ic, .neighbour-filter .ic { width: 16px; height: 16px; }
+.neighbour-filter { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 14px; font-weight: 600; }
+.neighbour-filter[hidden] { display: none; }
+.neighbour-filter .ic { color: #9a5b10; }
+.neighbour-filter.active .ic { color: var(--neighbour); }
+.neighbour-note { display: flex; gap: 12px; margin-bottom: 18px; padding: 14px; border-radius: 12px; background: #fdf3e4; color: var(--neighbour-ink); }
+.neighbour-note .ic { width: 22px; height: 22px; margin-top: 1px; }
+.neighbour-note p { margin: 3px 0 0; }
 .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
 .card-actions .btn-primary { flex: 1; }
 .card-actions .btn { white-space: nowrap; padding: 0 14px; }
@@ -169,7 +184,8 @@ dialog::backdrop { background: rgba(15, 25, 20, .55); }
 .facts dd { margin: 0; }
 
 @media (max-width: 600px) {
-  .hero { padding: 40px 16px 28px; }
+  .hero { padding: 0 16px 28px; }
+  .site-title { margin: 0 -16px 30px; padding: 14px 16px; }
   .search input { height: 54px; font-size: 1rem; }
   .wrap { padding: 16px 14px 40px; }
   .cats { display: none; }

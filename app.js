@@ -13,7 +13,7 @@ const QUICK_SEARCHES = ["Electrician", "House cleaning", "Snow removal", "Back p
 // -------------------------------------------------------------------------
 
 const $ = (sel, el = document) => el.querySelector(sel);
-const state = { all: [], query: "", category: "All", loaded: false };
+const state = { all: [], query: "", category: "All", neighboursOnly: false, loaded: false };
 
 const FIELD_WEIGHTS = { name: 6, keywords: 5, category: 3, person: 2, description: 2, area: 0.5 };
 const STOP = new Set((window.SEARCH_STOPWORDS || []).map(normalize));
@@ -111,6 +111,8 @@ const ICONS = {
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
 };
 ICONS.thumb = '<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>';
+ICONS.home = '<path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M12 17.5s-3-1.8-3-3.9a1.6 1.6 0 0 1 3-.7 1.6 1.6 0 0 1 3 .7c0 2.1-3 3.9-3 3.9z"/>';
+const NEIGHBOUR_LABEL = "Your Queensville neighbour";
 const icon = name => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 // WhatsApp logo (filled, unlike the outline icons above).
 const WA_ICON = '<svg class="ic ic-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.42-.08-.12-.27-.2-.57-.34m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></svg>';
@@ -165,6 +167,8 @@ function termScore(term, f) {
   return 0;
 }
 
+function neighboursFirst(a, z) { return Number(!!z.neighbour) - Number(!!a.neighbour); }
+
 function search(query) {
   const qn = normalize(query);
   if (!qn) return { results: null, needs: [] };
@@ -187,8 +191,8 @@ function search(query) {
     }
     if (score > 0) scored.push({ b, score });
   }
-  // Equal scores: businesses with more neighbour recommendations come first.
-  scored.sort((a, z) => z.score - a.score || (z.b.recommendations || 0) - (a.b.recommendations || 0) || a.b.name.localeCompare(z.b.name));
+  // Equal scores: verified neighbours first, then businesses with more recommendations.
+  scored.sort((a, z) => z.score - a.score || neighboursFirst(a.b, z.b) ||(z.b.recommendations || 0) - (a.b.recommendations || 0) || a.b.name.localeCompare(z.b.name));
   const top = scored[0]?.score || 0;
   // Drop weak, incidental matches (e.g. "house" matching realtors when searching "house cleaning").
   const cutoff = needs.length ? 0.4 : 0.25;
@@ -216,6 +220,7 @@ function cardHTML(b) {
   const hue = CATEGORY_HUES[b.category] ?? 160;
   return `
   <article class="card" data-id="${esc(b.id)}">
+    ${b.neighbour ? `<p class="neighbour-banner">${icon("home")}<span>${NEIGHBOUR_LABEL}</span></p>` : ""}
     <div class="card-head">
       ${avatar(b)}
       <div class="card-title">
@@ -242,6 +247,8 @@ function buildCategories() {
   $("#categories").innerHTML = cats.map(([c, n]) => `<button class="chip" data-cat="${esc(c)}">${esc(c)} <span>${n}</span></button>`).join("");
   $("#categorySelect").innerHTML = cats.map(([c, n]) => `<option value="${esc(c)}">${esc(c === "All" ? "All categories" : c)} (${n})</option>`).join("");
   $("#catFilter").hidden = false;
+  $("#neighbourFilter").innerHTML = `${icon("home")}Neighbour-owned only`;
+  $("#neighbourFilter").hidden = !state.all.some(b => b.neighbour);
 }
 
 // Keeps both versions showing the selected category.
@@ -252,14 +259,18 @@ function syncCategories() {
     el.setAttribute("aria-pressed", on);
   });
   $("#categorySelect").value = state.category;
+  $("#neighbourFilter").classList.toggle("active", state.neighboursOnly);
+  $("#neighbourFilter").setAttribute("aria-pressed", state.neighboursOnly);
 }
 
 function render() {
   if (!state.loaded) return;
   syncCategories();
   const { results, needs } = search(state.query);
-  let list = results || [...state.all].sort((a, z) => a.name.localeCompare(z.name));
+  let list = results || [...state.all].sort((a, z) => neighboursFirst(a, z) || a.name.localeCompare(z.name));
   if (state.category !== "All") list = list.filter(b => b.category === state.category);
+  const hiddenByNeighbourFilter = state.neighboursOnly ? list.filter(b => !b.neighbour).length : 0;
+  if (state.neighboursOnly) list = list.filter(b => b.neighbour);
 
   const meta = $("#meta");
   const needNames = needs.map(n => n.need);
@@ -267,6 +278,17 @@ function render() {
 
   if (!list.length) {
     meta.textContent = "";
+    // Nearby businesses do match: offer those instead of saying nothing was found.
+    if (hiddenByNeighbourFilter) {
+      const n = hiddenByNeighbourFilter;
+      resultsEl.innerHTML = `
+      <div class="empty">
+        <h2>No neighbour-owned matches yet</h2>
+        <p>${n} other local ${n === 1 ? "business matches" : "businesses match"} what you're looking for.</p>
+        <div class="empty-actions"><button class="btn btn-primary" data-all-owners>Show all matches</button></div>
+      </div>`;
+      return;
+    }
     const what = needNames.length ? needNames.join(" or ") : `“${state.query}”`;
     const inCat = state.category !== "All" ? ` in ${state.category}` : "";
     resultsEl.innerHTML = `
@@ -311,6 +333,12 @@ function openDetail(id, push = true) {
         ${b.category ? `<span class="badge" style="--h:${hue}">${esc(b.category)}</span>` : ""}
       </div>
     </div>
+
+    ${b.neighbour ? `<div class="neighbour-note">${icon("home")}<div>
+      <strong>${NEIGHBOUR_LABEL}</strong>
+      ${b.residentSince ? `<p>Queensville resident since ${esc(b.residentSince)}.</p>` : ""}
+      <p class="small">We've confirmed this owner lives in Queensville. This isn't a check of their licence, insurance or work.</p>
+    </div></div>` : ""}
 
     ${primary ? `<div class="primary-contact">
       ${contactButton(primary, "btn btn-primary btn-lg")}
@@ -382,7 +410,9 @@ document.addEventListener("click", e => {
   if (cat) { state.category = cat.dataset.cat; return render(); }
   const quick = e.target.closest("[data-quick]");
   if (quick) { state.category = "All"; return setQuery(quick.dataset.quick, { updateInput: true }); }
-  if (e.target.closest("[data-reset]")) { state.category = "All"; setQuery("", { updateInput: true }); }
+  if (e.target.closest("#neighbourFilter")) { state.neighboursOnly = !state.neighboursOnly; return render(); }
+  if (e.target.closest("[data-all-owners]")) { state.neighboursOnly = false; return render(); }
+  if (e.target.closest("[data-reset]")) { state.category = "All"; state.neighboursOnly = false; setQuery("", { updateInput: true }); }
 });
 
 $("#categorySelect").addEventListener("change", e => { state.category = e.target.value; render(); });
